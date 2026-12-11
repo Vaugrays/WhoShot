@@ -1,0 +1,41 @@
+# .NET / Visual Studio / Rider
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+*.cache
+*.Log
+
+# Release & Distribution Artifacts
+dist/
+*.exe
+*.zip
+*.tar.gz
+*.msi
+
+# Runtime Data, Logs & Local Config
+config/
+data/
+memory/
+scratch/
+__pycache__/
+*.db
+*.db-wal
+*.db-shm
+*.log
+build.log
+error.txt
+output.txt
+rea.config.json
+
+# Legacy / Reference / Scratch Folders
+Lightshot/
+core/
+gui/
+anti-slop/
+WHOSHOT_FUTURE_ROADMAP.md
+WhoShot-Dev.bat
+WhoShot-Dev.vbs
+WhoShot.bat
+WhoShot.code-workspace

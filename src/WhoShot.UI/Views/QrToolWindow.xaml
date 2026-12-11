@@ -1,0 +1,86 @@
+<Window x:Class="WhoShot.UI.Views.QrToolWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WhoShot QR Kod Stüdyosu"
+        Width="540" Height="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource CanvasBgBrush}"
+        Foreground="{DynamicResource TextLightBrush}"
+        FontFamily="Segoe UI"
+        KeyDown="Window_KeyDown">
+    <Window.Resources>
+        <DropShadowEffect x:Key="BoxShadow" BlurRadius="12" ShadowDepth="2" Opacity="0.4" Color="#000000" />
+    </Window.Resources>
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <!-- Header -->
+            <RowDefinition Height="Auto" />
+            <!-- Mode Selector -->
+            <RowDefinition Height="Auto" />
+            <!-- Content Area -->
+            <RowDefinition Height="*" />
+            <!-- Footer Actions -->
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Border Width="34" Height="34" CornerRadius="6" Background="{DynamicResource SurfaceCardBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                    <TextBlock Text="QR" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="10,0,0,0">
+                    <TextBlock Text="QR Kod Stüdyosu" Style="{DynamicResource TitleTextStyle}" />
+                    <TextBlock Text="QR kod üretin veya ekrandan / panodan QR kod okuyun." Style="{DynamicResource MutedCaptionStyle}" />
+                </StackPanel>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Mode Buttons -->
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceCardBrush}" BorderBrush="{DynamicResource BorderNeutralBrush}" BorderThickness="1" CornerRadius="6" Padding="3" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BtnModeGenerate" Grid.Column="0" Content="QR Kod Üret" Background="{DynamicResource AccentBrush}" Foreground="#FFFFFF" FontWeight="SemiBold" FontSize="12" Height="30" BorderThickness="0" Cursor="Hand" Click="BtnModeGenerate_Click" />
+                <Button x:Name="BtnModeRead" Grid.Column="1" Content="QR Kod Oku (Pano / Ekran)" Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" FontWeight="SemiBold" FontSize="12" Height="30" BorderThickness="0" Cursor="Hand" Click="BtnModeRead_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Content Area -->
+        <Grid Grid.Row="2">
+            <!-- 1. Generator View -->
+            <Grid x:Name="ViewGenerate">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBox x:Name="TxtInput" Grid.Row="0" Height="36" Style="{DynamicResource StudioTextBoxStyle}" Text="https://github.com" TextChanged="TxtInput_TextChanged" />
+                <Border Grid.Row="1" Background="{DynamicResource SurfaceDarkBrush}" BorderBrush="{DynamicResource BorderNeutralBrush}" BorderThickness="1" CornerRadius="6" Margin="0,10,0,0" Padding="16">
+                    <Image x:Name="ImgQrPreview" Width="190" Height="190" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                </Border>
+            </Grid>
+
+            <!-- 2. Reader View -->
+            <Grid x:Name="ViewRead" Visibility="Collapsed">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock x:Name="TxtReadStatus" Text="Panodaki veya seçilen görseldeki QR kod aranıyor..." Foreground="{DynamicResource AccentBrush}" FontSize="13" FontWeight="SemiBold" TextAlignment="Center" Margin="0,0,0,12" />
+                    <TextBox x:Name="TxtReadResult" Height="100" Width="440" TextWrapping="Wrap" IsReadOnly="True" Style="{DynamicResource StudioTextBoxStyle}" Padding="10" Margin="0,0,0,12" />
+                    <Button Content="Çözülen Metni Kopyala" Style="{DynamicResource PrimaryButtonStyle}" Height="32" Width="190" Click="BtnCopyReadResult_Click" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <!-- Footer Actions -->
+        <DockPanel Grid.Row="3" Margin="0,14,0,0" LastChildFill="False">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Button x:Name="BtnSaveQr" Content="QR'ı Kaydet" Style="{DynamicResource PrimaryButtonStyle}" Padding="12,6" FontSize="11.5" Click="BtnSaveQr_Click" Margin="0,0,6,0" />
+                <Button x:Name="BtnCopyQr" Content="Panoya Kopyala" Style="{DynamicResource SecondaryButtonStyle}" Padding="12,6" FontSize="11.5" Click="BtnCopyQr_Click" />
+            </StackPanel>
+            <Button Content="Kapat" Style="{DynamicResource SecondaryButtonStyle}" Padding="16,6" FontSize="11.5" Click="BtnClose_Click" DockPanel.Dock="Right" />
+        </DockPanel>
+    </Grid>
+</Window>
+

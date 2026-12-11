@@ -1,0 +1,84 @@
+<Window x:Class="WhoShot.UI.Views.ImageDiffWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WhoShot - Görsel Karşılaştırma &amp; Piksel Diff Modu"
+        Height="720" Width="1080"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource CanvasBgBrush}"
+        Foreground="{DynamicResource TextLightBrush}"
+        FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <Style x:Key="DiffButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Controls Bar -->
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceDarkBrush}" BorderBrush="{DynamicResource BorderNeutralBrush}" BorderThickness="0,0,0,1" Padding="16,10">
+            <DockPanel LastChildFill="False">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <TextBlock Text="Piksel Diff &amp; Karşılaştırma" Style="{DynamicResource TitleTextStyle}" VerticalAlignment="Center" />
+
+                    <Separator Background="{DynamicResource BorderNeutralBrush}" Margin="14,0" Width="1" Height="20" VerticalAlignment="Center" />
+
+                    <Button x:Name="BtnLoad1" Content="1. Görseli Seç" Style="{StaticResource DiffButtonStyle}" Margin="0,0,8,0" Click="BtnLoad1_Click" />
+                    <Button x:Name="BtnPaste1" Content="Panodan 1. Al" Style="{StaticResource DiffButtonStyle}" Margin="0,0,16,0" Click="BtnPaste1_Click" />
+
+                    <Button x:Name="BtnLoad2" Content="2. Görseli Seç" Style="{StaticResource DiffButtonStyle}" Margin="0,0,8,0" Click="BtnLoad2_Click" />
+                    <Button x:Name="BtnPaste2" Content="Panodan 2. Al" Style="{StaticResource DiffButtonStyle}" Margin="0,0,16,0" Click="BtnPaste2_Click" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <RadioButton x:Name="RbSplit" Content="Kaydırıcı (Split)" Foreground="{DynamicResource TextLightBrush}" IsChecked="True" VerticalAlignment="Center" Margin="0,0,12,0" Checked="Mode_Changed" />
+                    <RadioButton x:Name="RbDiff" Content="Piksel Farkı (Diff)" Foreground="{DynamicResource TextLightBrush}" VerticalAlignment="Center" Margin="0,0,16,0" Checked="Mode_Changed" />
+                    <Button Content="Farkı Kopyala" Style="{DynamicResource PrimaryButtonStyle}" Click="BtnCopyDiff_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Main Comparison Viewport -->
+        <Grid Grid.Row="1" Background="{DynamicResource CanvasBgBrush}" ClipToBounds="True">
+            <!-- Center Canvas for Split / Diff Display -->
+            <Grid x:Name="DiffContainer" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <!-- Image 2 (After / Right / Background) -->
+                <Image x:Name="ImgAfter" Stretch="Uniform" />
+
+                <!-- Image 1 (Before / Left / Clipped) -->
+                <Image x:Name="ImgBefore" Stretch="Uniform">
+                    <Image.Clip>
+                        <RectangleGeometry x:Name="BeforeClipRect" />
+                    </Image.Clip>
+                </Image>
+
+                <!-- Diff Overlay Image (Visible only in Diff Mode) -->
+                <Image x:Name="ImgDiffOverlay" Stretch="Uniform" Visibility="Collapsed" />
+
+                <!-- Split Divider Line -->
+                <Canvas x:Name="DividerCanvas" IsHitTestVisible="False">
+                    <Line x:Name="SplitLine" Stroke="#38BDF8" StrokeThickness="2" />
+                </Canvas>
+            </Grid>
+
+            <!-- Interactive Split Slider Handle at Bottom of Viewport -->
+            <Slider x:Name="SplitSlider"
+                    Minimum="0" Maximum="1" Value="0.5"
+                    SmallChange="0.01" LargeChange="0.05"
+                    VerticalAlignment="Bottom" Margin="40,0,40,16"
+                    ValueChanged="SplitSlider_ValueChanged" />
+        </Grid>
+
+        <!-- Bottom Status Bar -->
+        <Border Grid.Row="2" Background="{DynamicResource SurfaceDarkBrush}" BorderBrush="{DynamicResource BorderNeutralBrush}" BorderThickness="0,1,0,0" Padding="16,8">
+            <DockPanel LastChildFill="False">
+                <TextBlock x:Name="TxtDiffStatus" Text="Lütfen karşılaştırmak için iki görsel yükleyin." Style="{DynamicResource MutedCaptionStyle}" FontSize="12" VerticalAlignment="Center" DockPanel.Dock="Left" />
+                <TextBlock Text="Split kaydırıcısını hareket ettirerek öncesi/sonrası farkını görebilirsiniz." Style="{DynamicResource MutedCaptionStyle}" VerticalAlignment="Center" DockPanel.Dock="Right" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

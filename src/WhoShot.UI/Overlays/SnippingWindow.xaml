@@ -1,0 +1,433 @@
+<Window x:Class="WhoShot.UI.Overlays.SnippingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WhoShot Snipping Overlay"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        WindowState="Normal"
+        WindowStartupLocation="Manual"
+        Focusable="True"
+        KeyDown="Window_KeyDown"
+        MouseDown="Window_MouseDown"
+        MouseMove="Window_MouseMove"
+        MouseUp="Window_MouseUp"
+        MouseRightButtonUp="Window_MouseRightButtonUp">
+    <Window.Resources>
+        <Style x:Key="ModernDockButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinWidth" Value="28" />
+            <Setter Property="Margin" Value="1,0" />
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="100" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#222227" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#34343B" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#27272E" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DropShadowEffect x:Key="RadialGlowShadow" BlurRadius="12" ShadowDepth="2" Opacity="0.35" Color="#000000" />
+        <DropShadowEffect x:Key="ToolbarShadow" BlurRadius="8" ShadowDepth="2" Opacity="0.4" Color="#000000" />
+        <DropShadowEffect x:Key="BadgeShadow" BlurRadius="4" ShadowDepth="1" Opacity="0.3" Color="#000000" />
+
+        <Style x:Key="ModernToolbarButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Margin" Value="1" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="ToolTipService.InitialShowDelay" Value="150" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="2">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#222227" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#34343B" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#27272E" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3B82F6" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Quick Destination Context Menu -->
+        <ContextMenu x:Key="SelectionContextMenuKey"
+                     Background="#151518"
+                     BorderBrush="#27272E"
+                     BorderThickness="1">
+            <ContextMenu.Resources>
+                <Style TargetType="MenuItem">
+                    <Setter Property="Foreground" Value="#FAFAFA" />
+                    <Setter Property="FontSize" Value="12" />
+                    <Setter Property="Padding" Value="8,5" />
+                    <Setter Property="Cursor" Value="Hand" />
+                </Style>
+            </ContextMenu.Resources>
+            <MenuItem Header="Doğrudan Kaydet" InputGestureText="Ctrl+S" Click="MenuDirectSave_Click" />
+            <MenuItem Header="Farklı Kaydet..." Click="BtnSave_Click" />
+            <MenuItem Header="Panoya Kopyala" InputGestureText="Ctrl+C" Click="BtnCopy_Click" />
+            <MenuItem Header="Görsel Düzenleyici" InputGestureText="Ctrl+E" Click="BtnImageEditor_Click" />
+            <Separator Background="#27272E" />
+            <MenuItem Header="Pencere Çerçevesi Ekle" Click="MenuMacMockup_Click" />
+            <MenuItem Header="Genişletilmiş Tuval &amp; Dolgu" Click="MenuMeshCanvas_Click" />
+            <MenuItem Header="Hassas Verileri Sansürle (PII)" Click="MenuAutoPiiRedact_Click" />
+            <MenuItem Header="Renk Paletini Çıkar" Click="MenuColorPalette_Click" />
+            <MenuItem Header="Hızlı Presetler">
+                <MenuItem Header="Hata Raporu (PII Sansürle + Kopyala)" Click="MenuPresetBugReport_Click" />
+                <MenuItem Header="Paylaşılabilir Görsel (Gölge + Kopyala)" Click="MenuPresetShareable_Click" />
+                <MenuItem Header="Belge Arşivi (Ham PNG + OCR + Vault)" Click="MenuPresetDocument_Click" />
+            </MenuItem>
+            <Separator Background="#27272E" />
+            <MenuItem Header="Görseli Analiz Et (AI)" Click="BtnAiVision_Click" />
+            <MenuItem Header="Görselden Kod Çıkar" Click="MenuAiCode_Click" />
+            <MenuItem Header="Metinleri Çevir" Click="MenuAiTranslate_Click" />
+            <MenuItem Header="Tablo Verisini Çıkar" Click="MenuAiTable_Click" />
+            <Separator Background="#27272E" />
+            <MenuItem Header="Yazdır" InputGestureText="Ctrl+P" Click="BtnPrint_Click" />
+            <MenuItem Header="Ekrana İğnele" Click="BtnPinScreen_Click" />
+            <MenuItem Header="Metni Tanı &amp; Kopyala (OCR)" InputGestureText="Ctrl+T" Click="BtnOcr_Click" />
+            <MenuItem Header="Ekran Kaydı Başlat" InputGestureText="Ctrl+R" Click="BtnRecord_Click" />
+            <MenuItem Header="Benzer Görsel Ara" Click="BtnSearch_Click" />
+            <Separator Background="#27272E" />
+            <MenuItem Header="Doğal Gölge Efekti" Click="BtnShadow_Click" />
+            <MenuItem Header="Kapat" InputGestureText="Esc" Click="BtnClose_Click" />
+        </ContextMenu>
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid" ClipToBounds="True">
+        <!-- Frozen desktop image -->
+        <Image x:Name="BackgroundImage" Stretch="None" HorizontalAlignment="Left" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="NearestNeighbor" RenderOptions.EdgeMode="Aliased" />
+
+        <!-- Dimming overlay layer -->
+        <Canvas x:Name="OverlayCanvas">
+            <!-- Fullscreen Dimming Path with Hole Cutout -->
+            <Path x:Name="DimmingPath" Fill="#A0000000" />
+
+            <!-- Fullscreen Aesthetic Split Crosshair Guidelines -->
+            <Line x:Name="CrosshairHLeftShadow" IsHitTestVisible="False" Visibility="Collapsed" />
+            <Line x:Name="CrosshairHRightShadow" IsHitTestVisible="False" Visibility="Collapsed" />
+            <Line x:Name="CrosshairVTopShadow" IsHitTestVisible="False" Visibility="Collapsed" />
+            <Line x:Name="CrosshairVBottomShadow" IsHitTestVisible="False" Visibility="Collapsed" />
+
+            <Line x:Name="CrosshairHLeft" IsHitTestVisible="False" Visibility="Collapsed" />
+            <Line x:Name="CrosshairHRight" IsHitTestVisible="False" Visibility="Collapsed" />
+            <Line x:Name="CrosshairVTop" IsHitTestVisible="False" Visibility="Collapsed" />
+            <Line x:Name="CrosshairVBottom" IsHitTestVisible="False" Visibility="Collapsed" />
+
+            <!-- Selected Region Border -->
+            <Rectangle x:Name="SelectionRectangle"
+                       Stroke="#FAFAFA"
+                       StrokeThickness="1"
+                       StrokeDashArray="4 2"
+                       Visibility="Collapsed" />
+
+            <!-- 8 Resize Grips -->
+            <Canvas x:Name="GripsCanvas" Visibility="Collapsed">
+                <Rectangle x:Name="GripTL" Width="7" Height="7" Fill="#FAFAFA" Stroke="#27272E" StrokeThickness="1" Cursor="SizeNWSE" />
+                <Rectangle x:Name="GripTC" Width="7" Height="7" Fill="#FAFAFA" Stroke="#27272E" StrokeThickness="1" Cursor="SizeNS" />
+                <Rectangle x:Name="GripTR" Width="7" Height="7" Fill="#FAFAFA" Stroke="#27272E" StrokeThickness="1" Cursor="SizeNESW" />
+                <Rectangle x:Name="GripML" Width="7" Height="7" Fill="#FAFAFA" Stroke="#27272E" StrokeThickness="1" Cursor="SizeWE" />
+                <Rectangle x:Name="GripMR" Width="7" Height="7" Fill="#FAFAFA" Stroke="#27272E" StrokeThickness="1" Cursor="SizeWE" />
+                <Rectangle x:Name="GripBL" Width="7" Height="7" Fill="#FAFAFA" Stroke="#27272E" StrokeThickness="1" Cursor="SizeNESW" />
+                <Rectangle x:Name="GripBC" Width="7" Height="7" Fill="#FAFAFA" Stroke="#27272E" StrokeThickness="1" Cursor="SizeNS" />
+                <Rectangle x:Name="GripBR" Width="7" Height="7" Fill="#FAFAFA" Stroke="#27272E" StrokeThickness="1" Cursor="SizeNWSE" />
+            </Canvas>
+
+            <!-- Annotation Drawing Canvas inside Selected Region -->
+            <Canvas x:Name="AnnotationCanvas" ClipToBounds="True" Visibility="Collapsed" />
+
+            <!-- Dimension Badge -->
+            <Border x:Name="DimensionBadge"
+                    Background="#151518"
+                    BorderBrush="#27272E"
+                    BorderThickness="1"
+                    CornerRadius="3"
+                    Padding="6,2"
+                    Visibility="Collapsed"
+                    Effect="{DynamicResource BadgeShadow}">
+                <TextBlock x:Name="DimensionText"
+                           Foreground="#FAFAFA"
+                           FontSize="11"
+                           FontFamily="Segoe UI"
+                           FontWeight="SemiBold"
+                           Text="0 x 0" />
+            </Border>
+
+            <!-- Cursor Guide Badge -->
+            <Border x:Name="CursorGuideBadge"
+                    Background="#151518"
+                    BorderBrush="#27272E"
+                    BorderThickness="1"
+                    CornerRadius="3"
+                    Padding="6,2"
+                    Effect="{DynamicResource BadgeShadow}"
+                    Visibility="Visible">
+                <TextBlock x:Name="TxtCursorGuide"
+                           Text="Sürükleyerek alan seçin · çift tık monitör"
+                           Foreground="#FAFAFA"
+                           FontSize="11"
+                           FontFamily="Segoe UI"
+                           FontWeight="Medium" />
+            </Border>
+
+            <!-- Circular Pixel Magnifier with Center Reticle & Docked Info -->
+            <StackPanel x:Name="MagnifierLoupe"
+                        Width="140"
+                        Visibility="Collapsed"
+                        Effect="{DynamicResource ToolbarShadow}">
+                <Border Width="136" Height="136"
+                        HorizontalAlignment="Center"
+                        CornerRadius="68"
+                        BorderBrush="#27272E"
+                        BorderThickness="1"
+                        Background="#151518">
+                    <Grid>
+                        <Grid.Clip>
+                            <EllipseGeometry Center="68,68" RadiusX="68" RadiusY="68" />
+                        </Grid.Clip>
+
+                        <!-- Magnified pixels with NearestNeighbor scaling -->
+                        <Image x:Name="LoupeImage" Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+
+                        <!-- Split Loupe Crosshair Lines (Leaves 9x9 center reticle clear) -->
+                        <Line x:Name="LoupeCrossHLeft" X1="0" Y1="68" X2="62" Y2="68" Stroke="#71717A" StrokeThickness="1" />
+                        <Line x:Name="LoupeCrossHRight" X1="74" Y1="68" X2="136" Y2="68" Stroke="#71717A" StrokeThickness="1" />
+                        <Line x:Name="LoupeCrossVTop" X1="68" Y1="0" X2="68" Y2="62" Stroke="#71717A" StrokeThickness="1" />
+                        <Line x:Name="LoupeCrossVBottom" X1="68" Y1="74" X2="68" Y2="136" Stroke="#71717A" StrokeThickness="1" />
+
+                        <!-- Center Target Reticle -->
+                        <Rectangle Width="9" Height="9"
+                                   Stroke="#FAFAFA"
+                                   StrokeThickness="1"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Clean Docked Info Pill -->
+                <Border Background="#151518"
+                        BorderBrush="#27272E"
+                        BorderThickness="1"
+                        CornerRadius="3"
+                        Padding="6,2"
+                        Margin="0,4,0,0"
+                        HorizontalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Live sampled color preview dot -->
+                        <Border x:Name="LoupeColorDot" Width="9" Height="9" CornerRadius="4.5" Background="#FFFFFF" BorderBrush="#27272E" BorderThickness="1" Margin="0,0,5,0" VerticalAlignment="Center" />
+                        <!-- Hex Color Text -->
+                        <TextBlock x:Name="LoupeColorText"
+                                   Foreground="#FAFAFA"
+                                   FontSize="11"
+                                   FontFamily="Consolas"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   Text="#FFFFFF" />
+                        <!-- Coordinate (X, Y) Text -->
+                        <TextBlock x:Name="LoupeCoordText"
+                                   Foreground="#8E8E93"
+                                   FontSize="10"
+                                   FontFamily="Consolas"
+                                   Margin="5,0,0,0"
+                                   VerticalAlignment="Center"
+                                   Text="(0, 0)" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Radial Wheel Menu (Neutral Studio Dark) -->
+            <Canvas x:Name="RadialWheelContainer" Width="280" Height="280" Visibility="Collapsed" Effect="{DynamicResource RadialGlowShadow}">
+                <!-- Slices Canvas containing pie sectors and labels -->
+                <Canvas x:Name="RadialWheelSlices" Width="280" Height="280" />
+
+                <!-- Central Hub Circle (Neutral Pixel Dimension HUD & Drag Handle) -->
+                <Border x:Name="RadialCenterHub" Width="96" Height="96" CornerRadius="48"
+                        Background="#151518" BorderThickness="1" BorderBrush="#27272E"
+                        Canvas.Left="92" Canvas.Top="92" Cursor="SizeAll"
+                        ClipToBounds="True"
+                        MouseDown="RadialCenterHub_MouseDown">
+                    <Grid>
+                        <!-- Top Mode Switch Button -->
+                        <Border x:Name="BtnHubModeToggle"
+                                Background="#1E1E22" BorderBrush="#27272E" BorderThickness="1"
+                                CornerRadius="4" Padding="6,1"
+                                HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0"
+                                Cursor="Hand" MouseDown="BtnHubModeToggle_MouseDown">
+                            <TextBlock x:Name="TxtHubMode" Text="Eylemler" Foreground="#FAFAFA" FontSize="8.5" FontWeight="SemiBold" />
+                        </Border>
+
+                        <!-- Selection Dimension Display (Neutral, ADHD-Friendly) -->
+                        <StackPanel x:Name="RadialHubDefault" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,10,0,0">
+                            <TextBlock x:Name="TxtHubDimension" Text="0 × 0" Foreground="#FAFAFA" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock x:Name="TxtHubActionHint" Text="piksel" Foreground="#8E8E93" FontSize="8.5" HorizontalAlignment="Center" Margin="0,1,0,0" />
+                            <!-- Hidden compat elements for code behind bindings -->
+                            <TextBlock x:Name="TxtHubBrand" Visibility="Collapsed" />
+                        </StackPanel>
+
+                        <!-- Dynamic hover focus state -->
+                        <StackPanel x:Name="RadialHubHover" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,10,0,0" Visibility="Collapsed">
+                            <TextBlock x:Name="TxtHubTitle" Text="KOPYALA" Foreground="#3B82F6" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" MaxWidth="78" TextTrimming="CharacterEllipsis" TextAlignment="Center" />
+                            <TextBlock x:Name="TxtHubSubtitle" Text="Pano (Ctrl+C)" Foreground="#8E8E93" FontSize="8.5" FontWeight="Normal" HorizontalAlignment="Center" Margin="0,1,0,0" MaxWidth="78" TextTrimming="CharacterEllipsis" TextAlignment="Center" />
+                            <TextBlock x:Name="TxtHubIcon" Visibility="Collapsed" />
+                        </StackPanel>
+
+                        <!-- Bottom Switch to Floating Dock Button -->
+                        <Border x:Name="BtnHubSwitchToDock"
+                                Background="#1E1E22" BorderBrush="#27272E" BorderThickness="1"
+                                CornerRadius="3" Padding="6,1.5"
+                                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,6"
+                                Cursor="Hand" ToolTip="Kayan Çubuk Moduna Geç"
+                                MouseDown="BtnHubSwitchToDock_MouseDown">
+                            <TextBlock Text="Çubuk" Foreground="#FAFAFA" FontSize="8.5" FontWeight="Medium" />
+                        </Border>
+                    </Grid>
+                </Border>
+            </Canvas>
+
+            <!-- Compact Floating Dock -->
+            <Border x:Name="FloatingDockContainer"
+                    Visibility="Collapsed"
+                    Background="#151518"
+                    BorderBrush="#27272E"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="4,2"
+                    Height="36"
+                    Cursor="Arrow"
+                    MouseDown="FloatingDockContainer_MouseDown"
+                    Effect="{DynamicResource ToolbarShadow}">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Actions Dock View (Core Daily Actions Only; AI/Effects in Secondary Menu) -->
+                    <StackPanel x:Name="DockActionsPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="DockBtnCopy" Style="{StaticResource ModernDockButtonStyle}" Background="#3B82F6" ToolTip="Panoya Kopyala (Ctrl+C)" Click="BtnCopy_Click">
+                            <TextBlock Text="Kopyala" FontSize="11" FontWeight="SemiBold" Foreground="#FAFAFA" VerticalAlignment="Center" Margin="4,0" />
+                        </Button>
+                        
+                        <Button x:Name="DockBtnSave" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Farklı Kaydet (Ctrl+S)" Click="BtnSave_Click">
+                            <TextBlock Text="Kaydet" FontSize="11" FontWeight="Normal" Foreground="#FAFAFA" VerticalAlignment="Center" Margin="4,0" />
+                        </Button>
+                        
+                        <Button x:Name="DockBtnDraw" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Çizim &amp; Anotasyon" Click="DockBtnDraw_Click">
+                            <TextBlock Text="Çizim" FontSize="11" FontWeight="Normal" Foreground="#FAFAFA" VerticalAlignment="Center" Margin="4,0" />
+                        </Button>
+
+                        <Button x:Name="DockBtnOcr" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Cihazda Metin Tanıma (OCR - Gizli)" Click="BtnOcr_Click">
+                            <TextBlock Text="OCR" FontSize="11" FontWeight="Normal" Foreground="#FAFAFA" VerticalAlignment="Center" Margin="4,0" />
+                        </Button>
+                        
+                        <Button x:Name="DockBtnPin" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Ekrana İğnele" Click="BtnPinScreen_Click">
+                            <TextBlock Text="İğnele" FontSize="11" FontWeight="Normal" Foreground="#FAFAFA" VerticalAlignment="Center" Margin="4,0" />
+                        </Button>
+
+                        <!-- Secondary AI action kept in overflow menu to reduce decision load -->
+                        <Button x:Name="DockBtnAi" Visibility="Collapsed" Click="BtnAiVision_Click" />
+
+                        <Rectangle Width="1" Height="14" Fill="#27272E" Margin="2,0" />
+
+                        <Button x:Name="DockBtnMore" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Daha Fazla Seçenek" Click="DockBtnMore_Click">
+                            <TextBlock Text="···" FontSize="12" FontWeight="Bold" Foreground="#8E8E93" VerticalAlignment="Center" Margin="2,0" />
+                        </Button>
+
+                        <Button x:Name="DockBtnSwitchStyle" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Radial Çark Moduna Geç" Click="DockBtnSwitchStyle_Click">
+                            <TextBlock Text="Çark" FontSize="10" Foreground="#8E8E93" VerticalAlignment="Center" Margin="2,0" />
+                        </Button>
+
+                        <Button x:Name="DockBtnClose" Style="{StaticResource ModernDockButtonStyle}" ToolTip="İptal (Esc)" Click="BtnClose_Click">
+                            <TextBlock Text="✕" FontSize="11" FontWeight="Bold" Foreground="#EF4444" VerticalAlignment="Center" Margin="2,0" />
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Drawing Tools Dock View -->
+                    <StackPanel x:Name="DockDrawPanel" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+                        <Button x:Name="DockDrawPen" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Kalem" Click="DockTool_Click" Tag="Pen">
+                            <TextBlock Text="Kalem" FontSize="11" Foreground="#FAFAFA" Margin="3,0" />
+                        </Button>
+                        <Button x:Name="DockDrawArrow" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Ok" Click="DockTool_Click" Tag="Arrow">
+                            <TextBlock Text="Ok" FontSize="11" Foreground="#FAFAFA" Margin="3,0" />
+                        </Button>
+                        <Button x:Name="DockDrawRect" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Kutu" Click="DockTool_Click" Tag="Rect">
+                            <TextBlock Text="Kutu" FontSize="11" Foreground="#FAFAFA" Margin="3,0" />
+                        </Button>
+                        <Button x:Name="DockDrawHighlight" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Vurgu" Click="DockTool_Click" Tag="Highlight">
+                            <TextBlock Text="Vurgu" FontSize="11" Foreground="#FAFAFA" Margin="3,0" />
+                        </Button>
+                        <Button x:Name="DockDrawBlur" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Mozaik" Click="DockTool_Click" Tag="Blur">
+                            <TextBlock Text="Mozaik" FontSize="11" Foreground="#FAFAFA" Margin="3,0" />
+                        </Button>
+                        <Button x:Name="DockDrawText" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Metin" Click="DockTool_Click" Tag="Text">
+                            <TextBlock Text="Metin" FontSize="11" Foreground="#FAFAFA" Margin="3,0" />
+                        </Button>
+
+                        <Rectangle Width="1" Height="14" Fill="#27272E" Margin="2,0" />
+
+                        <Button x:Name="DockDrawColor" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Renk Değiştir" Click="DockColor_Click">
+                            <Ellipse x:Name="DockColorDot" Width="10" Height="10" Fill="#EF4444" Stroke="#FAFAFA" StrokeThickness="1" VerticalAlignment="Center" />
+                        </Button>
+
+                        <Button x:Name="DockDrawUndo" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Geri Al (Ctrl+Z)" Click="BtnUndo_Click">
+                            <TextBlock Text="Geri Al" FontSize="11" Foreground="#FAFAFA" Margin="3,0" />
+                        </Button>
+
+                        <Rectangle Width="1" Height="14" Fill="#27272E" Margin="2,0" />
+
+                        <Button x:Name="DockDrawDone" Style="{StaticResource ModernDockButtonStyle}" ToolTip="Çizimi Bitir" Click="DockDrawDone_Click">
+                            <TextBlock Text="Bitti" FontSize="11" FontWeight="SemiBold" Foreground="#3B82F6" VerticalAlignment="Center" Margin="4,0" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Grid>
+</Window>

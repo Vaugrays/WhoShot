@@ -1,0 +1,65 @@
+<Window x:Class="WhoShot.UI.Views.DevConsoleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WhoShot - Geliştirici Tanılama"
+        Icon="/whoshot.png"
+        Width="640" Height="480"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource CanvasBgBrush}"
+        Foreground="{DynamicResource TextLightBrush}"
+        FontFamily="Segoe UI">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Style="{DynamicResource StudioCardStyle}" Padding="12" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Geliştirici &amp; Canlı REA Teşhis Paneli" Style="{DynamicResource SectionHeaderStyle}" FontSize="14" />
+                    <TextBlock Text="Canlı olay akışı, REA HTTP köprüsü (port 24682) ve hızlı test butonları." Style="{DynamicResource MutedCaptionStyle}" Margin="0,2,0,0" />
+                </StackPanel>
+                <Border Grid.Column="1" Background="{DynamicResource AccentBrush}" CornerRadius="4" Padding="8,4" VerticalAlignment="Center">
+                    <TextBlock Text="DEV MODU" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Quick Action Buttons -->
+        <Border Grid.Row="1" Style="{DynamicResource StudioCardStyle}" Padding="10" Margin="0,0,0,12">
+            <WrapPanel Orientation="Horizontal">
+                <Button Content="Test Yakalama" Width="116" Height="28" Style="{DynamicResource SecondaryButtonStyle}" Margin="3" Click="BtnTestCapture_Click" />
+                <Button Content="Test Kayıt" Width="100" Height="28" Style="{DynamicResource DestructiveButtonStyle}" Margin="3" Click="BtnTestRecord_Click" />
+                <Button Content="Test OCR" Width="92" Height="28" Style="{DynamicResource SecondaryButtonStyle}" Margin="3" Click="BtnTestOcr_Click" />
+                <Button Content="Ayarları Aç" Width="96" Height="28" Style="{DynamicResource SecondaryButtonStyle}" Margin="3" Click="BtnOpenSettings_Click" />
+                <Button Content="REA Ping" Width="90" Height="28" Style="{DynamicResource PrimaryButtonStyle}" Margin="3" Click="BtnPingRea_Click" />
+            </WrapPanel>
+        </Border>
+
+        <!-- Live Log Console -->
+        <Border Grid.Row="2" Style="{DynamicResource StudioCardStyle}" Padding="10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Canlı Olay Günlüğü:" Style="{DynamicResource MutedCaptionStyle}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <TextBox x:Name="TxtLog" Grid.Row="1" Background="{DynamicResource CanvasBgBrush}" Foreground="#4ADE80" FontFamily="Consolas" FontSize="11" BorderThickness="0" IsReadOnly="True" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" />
+            </Grid>
+        </Border>
+
+        <!-- Footer -->
+        <Grid Grid.Row="3" Margin="0,8,0,0">
+            <TextBlock x:Name="TxtStatus" Text="Sistem Hazır" Style="{DynamicResource MutedCaptionStyle}" VerticalAlignment="Center" />
+            <Button Content="Günlüğü Temizle" HorizontalAlignment="Right" Style="{DynamicResource SecondaryButtonStyle}" Padding="8,4" Click="BtnClearLog_Click" />
+        </Grid>
+    </Grid>
+</Window>
