@@ -335,11 +335,11 @@ public partial class App : System.Windows.Application
 
 
         // Phase 1: Proaktif arka plan bellek kırpıcı ve ilk açılış temizliği
-
-        MemoryOptimizer.StartBackgroundTrimmer(3);
-
+        MemoryOptimizer.StartBackgroundTrimmer(10);
         MemoryOptimizer.TrimMemoryDebounced(1500);
 
+        // Arka planda GitHub Releases güncelleme denetimi
+        _ = CheckForUpdatesBackgroundAsync();
     }
 
 
@@ -523,6 +523,8 @@ public partial class App : System.Windows.Application
         contextMenu.Items.Add("-");
 
         contextMenu.Items.Add("Geliştirici Modu (Dev Console)", null, (s, ev) => OpenDevConsole());
+
+        contextMenu.Items.Add("Güncellemeleri Denetle", null, (s, ev) => _ = CheckForUpdatesInteractiveAsync());
 
         contextMenu.Items.Add("Yardım & Hakkında", null, (s, ev) => ShowAbout());
 
@@ -819,6 +821,75 @@ public partial class App : System.Windows.Application
     }
 
 
+
+    private async System.Threading.Tasks.Task CheckForUpdatesBackgroundAsync()
+    {
+        try
+        {
+            await System.Threading.Tasks.Task.Delay(5000);
+            var settings = AppSettings.Current;
+            if (!settings.AutoCheckUpdates) return;
+
+            if (DateTime.TryParse(settings.LastUpdateCheckUtc, out var lastCheck) &&
+                (DateTime.UtcNow - lastCheck).TotalDays < Math.Max(1, settings.UpdateCheckIntervalDays))
+            {
+                return;
+            }
+
+            var res = await UpdateService.CheckForUpdatesAsync(settings.GitHubUpdateRepo, settings.GitHubUpdateToken);
+            if (!res.Success) return;
+
+            settings.LastUpdateCheckUtc = DateTime.UtcNow.ToString("O");
+            settings.Save();
+
+            if (res.UpdateAvailable)
+            {
+                _ = Current.Dispatcher.BeginInvoke(new Action(() => _ = PromptAndInstallUpdateAsync(res, settings.GitHubUpdateToken)));
+            }
+        }
+        catch { }
+    }
+
+    private async System.Threading.Tasks.Task CheckForUpdatesInteractiveAsync()
+    {
+        var settings = AppSettings.Current;
+        var res = await UpdateService.CheckForUpdatesAsync(settings.GitHubUpdateRepo, settings.GitHubUpdateToken);
+        if (!res.Success)
+        {
+            MessageBox.Show(res.ErrorMessage, "WhoShot Güncelleme", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        if (!res.UpdateAvailable)
+        {
+            MessageBox.Show($"Güncel sürüm kullanıyorsunuz (v{res.CurrentVersion}).", "WhoShot Güncelleme", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        await PromptAndInstallUpdateAsync(res, settings.GitHubUpdateToken);
+    }
+
+    private static async System.Threading.Tasks.Task PromptAndInstallUpdateAsync(UpdateCheckResult res, string? token)
+    {
+        var choice = MessageBox.Show(
+            $"Yeni sürüm mevcut: v{res.LatestVersion} (Mevcut: v{res.CurrentVersion})\n\n{res.ReleaseNotes}\n\nŞimdi indirip güncellemek ister misiniz?",
+            "WhoShot Güncelleme Mevcut",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Information);
+
+        if (choice == MessageBoxResult.Yes)
+        {
+            bool started = await UpdateService.DownloadAndRunInstallerAsync(res, token);
+            if (started)
+            {
+                Current?.Shutdown();
+            }
+            else if (!string.IsNullOrWhiteSpace(res.ReleasePageUrl))
+            {
+                Process.Start(new ProcessStartInfo(res.ReleasePageUrl) { UseShellExecute = true });
+            }
+        }
+    }
 
     private void OpenLastCaptureLocation()
 

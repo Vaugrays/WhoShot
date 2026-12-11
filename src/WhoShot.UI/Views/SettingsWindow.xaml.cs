@@ -298,6 +298,8 @@ public partial class SettingsWindow : Window
         ChkSystemProxy.IsChecked = _settings.UseSystemProxy;
 
         TxtUpdateDays.Text = _settings.UpdateCheckIntervalDays.ToString();
+        TxtGitHubUpdateRepo.Text = string.IsNullOrWhiteSpace(_settings.GitHubUpdateRepo) ? "Vaugrays/WhoShot" : _settings.GitHubUpdateRepo;
+        TxtGitHubUpdateToken.Password = _settings.GitHubUpdateToken ?? "";
 
         CheckPrtScnStatus();
 
@@ -1031,6 +1033,8 @@ public partial class SettingsWindow : Window
         _settings.UseSystemProxy = ChkSystemProxy.IsChecked ?? true;
 
         if (int.TryParse(TxtUpdateDays.Text, out int upd)) _settings.UpdateCheckIntervalDays = upd;
+        _settings.GitHubUpdateRepo = string.IsNullOrWhiteSpace(TxtGitHubUpdateRepo.Text) ? "Vaugrays/WhoShot" : TxtGitHubUpdateRepo.Text.Trim();
+        _settings.GitHubUpdateToken = TxtGitHubUpdateToken.Password.Trim();
 
         // Global Klavye Kısayolları (Hotkeys)
         _settings.HotkeyRegion = BtnHkRegion.Content?.ToString() ?? "PrtScn";
@@ -2199,12 +2203,60 @@ public partial class SettingsWindow : Window
 
 
 
-    private void BtnCheckUpdates_Click(object sender, RoutedEventArgs e)
-
+    private async void BtnCheckUpdates_Click(object sender, RoutedEventArgs e)
     {
+        string repo = string.IsNullOrWhiteSpace(TxtGitHubUpdateRepo?.Text) ? _settings.GitHubUpdateRepo : TxtGitHubUpdateRepo.Text.Trim();
+        string token = string.IsNullOrWhiteSpace(TxtGitHubUpdateToken?.Password) ? _settings.GitHubUpdateToken : TxtGitHubUpdateToken.Password.Trim();
 
-        MessageBox.Show("WhoShot v2.5.0 Pro şu anda en güncel sürümdedir!\nHiçbir güncelleme gerekmiyor.", "Güncelleme Denetimi", MessageBoxButton.OK, MessageBoxImage.Information);
+        if (BtnCheckUpdates != null)
+        {
+            BtnCheckUpdates.IsEnabled = false;
+            BtnCheckUpdates.Content = "Denetleniyor...";
+        }
 
+        try
+        {
+            var res = await UpdateService.CheckForUpdatesAsync(repo, token);
+            if (!res.Success)
+            {
+                MessageBox.Show(res.ErrorMessage, "Güncelleme Denetimi", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!res.UpdateAvailable)
+            {
+                MessageBox.Show($"Güncel sürüm kullanıyorsunuz (v{res.CurrentVersion}).", "Güncelleme Denetimi", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var choice = MessageBox.Show(
+                $"Yeni sürüm mevcut: v{res.LatestVersion} (Mevcut: v{res.CurrentVersion})\n\n{res.ReleaseNotes}\n\nŞimdi indirip güncellemek ister misiniz?",
+                "Güncelleme Mevcut",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
+            if (choice == MessageBoxResult.Yes)
+            {
+                if (BtnCheckUpdates != null) BtnCheckUpdates.Content = "İndiriliyor...";
+                bool started = await UpdateService.DownloadAndRunInstallerAsync(res, token);
+                if (started)
+                {
+                    System.Windows.Application.Current.Shutdown();
+                }
+                else if (!string.IsNullOrWhiteSpace(res.ReleasePageUrl))
+                {
+                    Process.Start(new ProcessStartInfo(res.ReleasePageUrl) { UseShellExecute = true });
+                }
+            }
+        }
+        finally
+        {
+            if (BtnCheckUpdates != null)
+            {
+                BtnCheckUpdates.IsEnabled = true;
+                BtnCheckUpdates.Content = "Güncellemeleri Denetle";
+            }
+        }
     }
 
 
